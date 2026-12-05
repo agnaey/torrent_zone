@@ -1,360 +1,58 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base_public.html" %}
+{% block title %}Purchases &amp; History | TorrentZone{% endblock %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-  <title>GAME ZONE</title>
-  <style>
-    body {
-      background-color: black;
-      color: white;
-    }
-
-    nav {
-      width: 100%;
-      height: 10vh;
-      position: -webkit-sticky;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background-color: inherit;
-    }
-
-    .nav-container {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-    }
-    .nav-link:active,
-.nav-link:focus {
-    color: white;
-    background-color: transparent;
-    outline: none;
-}
-    .navbar-brand {
-      color: white;
-      font-size: 2rem;
-      font-weight: bold;
-    }
-
-    span {
-      color: #077b32;
-      text-shadow: 0 0 10px #077b32;
-    }
-
-
-    .nav-container .links {
-      display: flex;
-    }
-
-    .nav-link {
-      position: relative;
-      font-size: 1.2rem;
-      color: white;
-      margin: 0 20px;
-      text-decoration: none;
-      font-weight: 550;
-      transition: 0.3s linear;
-    }
-
-    .navbar-nav .nav-link::before {
-      position: absolute;
-      content: "";
-      bottom: -3px;
-      left: 0;
-      width: 0%;
-      height: 3px;
-      background-color: #077b32;
-      transition: 0.2s linear;
-    }
-
-    .navbar-nav .nav-link:hover::before {
-      width: 100%;
-    }
-
-    .navbar-nav .nav-link:hover {
-      color: #077b32;
-    }
-
-    section {
-      width: 100%;
-      height: 90vh;
-    }
-
-    .main-container {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: space-evenly;
-      align-items: center;
-    }
-
-    section {
-      width: 100%;
-      height: 90vh;
-    }
-
-    .cart-container {
-      max-width: 900px;
-      margin: auto;
-      background: #1E1E1E;
-      padding: 20px;
-      border-radius: 10px;
-    }
-
-    .game-image {
-      width: 100px;
-      border-radius: 5px;
-    }
-
-    #brand-link::after {
-      content: " HAVEN";
-    }
-
-    @media (max-width: 768px) {
-      #brand-link::after {
-        content: "";
-      }
-    }
-    .full-width.search_ {
-  position: fixed;
-  width: 100%;
-  top: -100px; 
-  background-color: black;
-  padding: 10px 100px;
-  transition: top 0.3s ease-in-out;
-  z-index: 1050;
-}
-
-.full-width.search_.active {
-  top: 70px; 
-}
-
-.search-form {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1100;
-}
-
-
-.search-form input {
-  width: 100%;
-  padding: 10px;
-  border-radius: 5px;
-  border: none;
-  outline: none;
-  background-color: #D3D3D3;
-  color: black;
-  font-size: 120%;
-  font-weight: 700;
-  transition: 0.2s linear;
-  z-index: 1100;
-}
-
-@media (max-width: 991px) {
-    .navbar-collapse {
-        background-color: black;
-    }
-}
-
-
-    </style>
-</head>
-<body>
-    <nav style="position: fixed;" class="navbar navbar-expand-lg">
-        <div class="nav-container container">
-          <a id="brand-link" class="navbar-brand text-white" data-aos="zoom-in" data-aos-duration="1500" href="#">
-            <span>GAME</span>
-          </a>
-          <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-            style="background-color: white;"
-          >
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-            <ul class="navbar-nav">
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="100">
-                <a class="nav-link" href="../index">Home</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200">
-                <a class="nav-link" href="../cart">Cart</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300">
-                <a class="nav-link" href="../history">History</a>
-              </li>
-              <!-- Add an id for the search button -->
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="400">
-                <a id="nav-search-btn" class="nav-link" href="#">Search</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="500">
-                <a class="nav-link" href="../logout"><span>Logout</span></a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-
-
-      <form id="search-form" method="POST" action="{% url 'search' %}">
-        {% csrf_token %}
-        <div class="full-width search_ p-4">
-          <div class="search-form">
-            <input type="text" name="search" id="search" placeholder="Search">
-          </div>
-        </div>
-      </form>
-      
-      
-
-
-  <div id="container1" class="container pt-5 mt-5">
-    <h2 class="fw-bold mt-5 mb-3 text-center">My History</h2>
-    <div class="row">
-      <div class="col-lg-12 cart-container p-4">
-        <h2 class="mb-5 ">Purchased Games</h2>
-
-        {% if purchases %}
-        {% for i in purchases %}
-        <div id="cart1" class="d-flex flex-column flex-md-row align-items-center mt-3">
-          <a href="../sec/{{ i.game.id }}" style="text-decoration: none; color: white;">
-          <img src="{{ i.game.image.url }}" alt="Technotopia" style="width: 170px;" class="game-image me-3 img-fluid">
-          <div class="flex-grow-1">
-            <div class="col-12 col-md-6 col-lg-12 d-flex justify-content-between align-items-center">
-              <h4 class="mb-0">{{ i.game.title }}</h4>
-              <p class="mb-0"> <strong>₹{{ i.game.price }}</strong></p>
+{% block content %}
+<div class="gh-container">
+  <h1 class="h4 fw-bold text-white mb-4">My Library &amp; Activity</h1>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="gh-panel p-4">
+        <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Purchased / Claimed Games</h2>
+        {% for p in purchases %}
+        <div class="d-flex align-items-center justify-content-between py-2.5 border-bottom border-secondary border-opacity-25">
+          <div class="d-flex align-items-center gap-3">
+            {% if p.game.image %}
+              <img src="{{ p.game.image.url }}" alt="{{ p.game.title }}" style="width: 56px; height: 38px; object-fit: cover; border-radius: 4px;">
+            {% endif %}
+            <div>
+              <a href="{% url 'sec' p.game.id %}" class="fw-semibold text-white text-decoration-none small">{{ p.game.title }}</a>
+              <div class="text-secondary" style="font-size: 0.72rem;">{{ p.purchase_date|date:"d M Y, H:i" }}</div>
             </div>
-          </a>
-
-            <span class="badge bg-secondary">Base Game</span>
-            <p class="mb-1 text-secondary">IARC 7+ • Implied Violence</p>
-            <p class="mb-1 text-warning"> Purchased on: {{ i.purchase_date|date:"d-m-y" }}</p>
           </div>
-          <div class="mt-3 mt-md-0">
-            <a href="../delete_purchase/{{i.id}}" class="btn text-secondary btn-sm"
-              onclick="return confirm('Are you sure you want to delete this download?')">Delete</a>
-            <!-- <button class="btn btn-link text-light">Move to wishlist</button> -->
+          <div class="d-flex align-items-center gap-2">
+            {% if p.game.torrent %}
+              <a href="{{ p.game.torrent.url }}" download class="gh-btn-primary py-1 px-2" style="font-size: 0.75rem;">Download</a>
+            {% endif %}
+            <a href="{% url 'delete_purchase' p.id %}" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.75rem;">Remove</a>
           </div>
-
         </div>
-       </a>
-        <hr>
+        {% empty %}
+        <p class="text-secondary small mb-0">No purchases recorded yet.</p>
         {% endfor %}
+      </div>
+    </div>
 
-        {% else %}
-        <p>You haven't purchased any games yet.</p>
-        {% endif %}
-
-
+    <div class="col-lg-6">
+      <div class="gh-panel p-4">
+        <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Download History</h2>
+        {% for d in downloads %}
+        <div class="d-flex align-items-center justify-content-between py-2.5 border-bottom border-secondary border-opacity-25">
+          <div class="d-flex align-items-center gap-3">
+            {% if d.game.image %}
+              <img src="{{ d.game.image.url }}" alt="{{ d.game.title }}" style="width: 56px; height: 38px; object-fit: cover; border-radius: 4px;">
+            {% endif %}
+            <div>
+              <a href="{% url 'sec' d.game.id %}" class="fw-semibold text-white text-decoration-none small">{{ d.game.title }}</a>
+              <div class="text-secondary" style="font-size: 0.72rem;">{{ d.downloaded_at|date:"d M Y, H:i" }}</div>
+            </div>
+          </div>
+          <a href="{% url 'delete_download' d.id %}" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.75rem;">Clear</a>
+        </div>
+        {% empty %}
+        <p class="text-secondary small mb-0">No downloads recorded yet.</p>
+        {% endfor %}
       </div>
     </div>
   </div>
-
-  <div id="container1" class="container pt-5 mt-2">
-    <div class="row">
-      <div class="col-lg-12 cart-container p-4">
-        <h2 class="mb-5 ">Free Games</h2>
-
-        {% if downloads %}
-        {% for i in downloads %}
-        <div id="cart1" class="d-flex flex-column flex-md-row align-items-center mt-3">
-          <a href="../sec/{{ i.game.id }}" style="text-decoration: none; color: white;">
-          <img src="{{ i.game.image.url }}" alt="Technotopia" style="width: 170px;" class="game-image me-3 img-fluid">
-          <div class="flex-grow-1">
-            <div class="col-12 col-md-6 col-lg-12 d-flex justify-content-between align-items-center">
-              <h4 class="mb-0">{{ i.game.title }}</h4>
-              <p class="mb-0"> <strong>Free</strong></p>
-            </div>
-          </a>
-
-            <span class="badge bg-secondary">Base Game</span>
-            <p class="mb-1 text-secondary">IARC 7+ • Implied Violence</p>
-            <p class="mb-1 text-warning"> Downloaded on: {{ i.downloaded_at|date:"d-m-y" }}</p>
-          </div>
-          <div class="mt-3 mt-md-0">
-
-            <a href="../delete_download/{{i.id}}" class="btn text-secondary btn-sm"
-              onclick="return confirm('Are you sure you want to delete this download?')">Delete</a>
-
-            <!-- <button class="btn btn-link text-light">Move to wishlist</button> -->
-          </div>
-
-        </div>
-        <hr>
-        {% endfor %}
-
-        {% else %}
-        <p>You haven't purchased any games yet.</p>
-        {% endif %}
-
-
-      </div>
-    </div>
-  </div>
-
-
-  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-  <script>
-    AOS.init({ offset: 0 });
-  </script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const searchBtn = document.getElementById('nav-search-btn');
-    const searchBar = document.querySelector('.full-width.search_');
-
-    searchBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      searchBar.classList.toggle('active');
-    });
-  });
-</script>
-
-<script>
-  window.onload = function() {
-    // Check if a scroll position is saved in localStorage and directly scroll to it
-    if (localStorage.getItem('scrollPosition')) {
-        window.scrollTo(0, parseInt(localStorage.getItem('scrollPosition')));
-    }
-
-    // Save the scroll position when any like button is clicked
-    document.querySelectorAll('.btn').forEach(button => {
-        button.addEventListener('click', function() {
-            // Save the current scroll position to localStorage before the page reloads/redirects
-            localStorage.setItem('scrollPosition', window.scrollY);
-        });
-    });
-
-    // Optionally: Save scroll position for specific action buttons (if you have other actions)
-    document.querySelector('#your-action-button')?.addEventListener('click', function() {
-        localStorage.setItem('scrollPosition', window.scrollY);
-    });
-
-    // Remove scroll position from localStorage after a redirect (to avoid restoring it unnecessarily)
-    const navigationEntries = window.performance.getEntriesByType('navigation');
-    if (navigationEntries.length > 0 && navigationEntries[0].type === 'reload') {
-        // If the page load is a reload (not a normal page load), remove the scroll position
-        localStorage.removeItem('scrollPosition');
-    }
-};
-</script>
-
-</body>
-
-</html>
+</div>
+{% endblock %}

@@ -1,0 +1,378 @@
+:root {
+  --bg-deep: #090b10;
+  --bg-surface: #0f131c;
+  --bg-card: #151a26;
+  --bg-elevated: #1c2333;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(56, 189, 248, 0.35);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent-primary: #10b981;
+  --accent-primary-hover: #059669;
+  --accent-blue: #38bdf8;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.gh-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* Navbar */
+.gh-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: rgba(9, 11, 16, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gh-brand {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-size: 1.25rem;
+  color: #fff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gh-brand-accent {
+  color: var(--accent-primary);
+}
+
+.gh-search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+}
+
+.gh-search-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  border-radius: 8px;
+  padding: 0.5rem 2.5rem 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  transition: border-color 0.2s ease;
+}
+
+.gh-search-input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+}
+
+.gh-search-btn {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.gh-nav-link {
+  color: #cbd5e1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.gh-nav-link:hover, .gh-nav-link.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Hero Banner */
+.gh-hero {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  min-height: 430px;
+}
+
+.gh-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45);
+}
+
+.gh-hero-overlay {
+  position: relative;
+  z-index: 2;
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2.5rem;
+  background: linear-gradient(90deg, rgba(9, 11, 16, 0.94) 0%, rgba(9, 11, 16, 0.65) 55%, rgba(9, 11, 16, 0.2) 100%);
+}
+
+/* Game Cards */
+.gh-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gh-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-hover);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.gh-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0b0e14;
+  overflow: hidden;
+}
+
+.gh-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.gh-card:hover .gh-card-media img {
+  transform: scale(1.04);
+}
+
+.gh-badge-genre {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  background: rgba(9, 11, 16, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+}
+
+.gh-badge-price {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+}
+
+.gh-badge-free {
+  background: rgba(16, 185, 129, 0.9);
+  color: #042f2e;
+}
+
+.gh-badge-paid {
+  background: rgba(56, 189, 248, 0.92);
+  color: #082f49;
+}
+
+.gh-card-body {
+  padding: 0.95rem 1rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.gh-card-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 0.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gh-card-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.gh-btn-primary {
+  background: var(--accent-primary);
+  color: #032219;
+  font-weight: 700;
+  border: none;
+  border-radius: 7px;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.85rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: background-color 0.18s ease;
+}
+
+.gh-btn-primary:hover {
+  background: #34d399;
+  color: #032219;
+}
+
+.gh-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.gh-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.gh-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.gh-footer {
+  background: #06080c;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* Admin Analytics Layout */
+.adm-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-deep);
+}
+
+.adm-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: 1.25rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  color: #94a3b8;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin-bottom: 0.25rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.adm-nav-item:hover, .adm-nav-item.active {
+  background: rgba(56, 189, 248, 0.12);
+  color: #f8fafc;
+}
+
+.adm-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+.adm-kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.adm-table th {
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  vertical-align: middle;
+}
+
+.adm-table tr:hover td {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+@media (max-width: 991px) {
+  .adm-shell {
+    flex-direction: column;
+  }
+  .adm-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .gh-hero-overlay {
+    padding: 1.5rem;
+    min-height: 360px;
+  }
+  .gh-hero {
+    min-height: 360px;
+  }
+}

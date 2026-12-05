@@ -1,359 +1,288 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    {% load static %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% extends "admin/base_admin.html" %}
+{% block title %}Analytics Dashboard | TorrentZone Admin{% endblock %}
 
-    <title>GAME HAVEN</title>
-    <style>
-        body{
-            background-color: black;
-            color: white;
-        }
-        
-        nav {
-            width: 100%;
-            height: 10vh;
-            position: -webkit-sticky;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background-color: inherit;
-        }
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h4 fw-bold text-white mb-0">Platform Analytics &amp; Catalog</h1>
+    <p class="small text-secondary mb-0">Real-time aggregations from TorrentZone SQLite database</p>
+  </div>
 
-        .nav-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-        }
+  <!-- Date Range Filters -->
+  <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+    <select name="range" onchange="if(this.value!=='custom')this.form.submit()" class="gh-search-input py-1" style="width: auto;">
+      <option value="all" {% if date_range == 'all' %}selected{% endif %}>All Time</option>
+      <option value="today" {% if date_range == 'today' %}selected{% endif %}>Today</option>
+      <option value="7d" {% if date_range == '7d' %}selected{% endif %}>Last 7 Days</option>
+      <option value="30d" {% if date_range == '30d' %}selected{% endif %}>Last 30 Days</option>
+      <option value="90d" {% if date_range == '90d' %}selected{% endif %}>Last 90 Days</option>
+      <option value="year" {% if date_range == 'year' %}selected{% endif %}>This Year</option>
+      <option value="custom" {% if date_range == 'custom' %}selected{% endif %}>Custom Range</option>
+    </select>
+    <input type="date" name="start_date" value="{{ start_date }}" class="gh-search-input py-1" style="width: auto;" title="Start date">
+    <input type="date" name="end_date" value="{{ end_date }}" class="gh-search-input py-1" style="width: auto;" title="End date">
+    <button type="submit" class="gh-btn-ghost py-1 px-3" onclick="this.form.range.value='custom'">Apply</button>
+    <a href="{% url 'add_game' %}" class="gh-btn-primary py-1 px-3"><i class="fa-solid fa-plus"></i> Add Game</a>
+  </form>
+</div>
 
-        .navbar-brand {
-            color: white;
-            font-size: 2rem;
-            font-weight: bold;
-        }
-
-        #navbarNav{
-    background-color: black;
-}
-
-.nav-link:active,
-.nav-link:focus {
-    color: white;
-    background-color: transparent;
-    outline: none;
-}
-        span {
-            color: #077b32;
-            text-shadow: 0 0 10px #077b32;
-        }
-
-
-        .nav-container .links {
-            display: flex;
-        }
-
-        .nav-link{
-            position: relative;
-            font-size: 1.2rem;
-            color: white;
-            margin: 0 20px;
-            text-decoration: none;
-            font-weight: 550;
-            transition: 0.3s linear;
-        }
-
-        .navbar-nav .nav-link::before {
-  position: absolute;
-  content: "";
-  bottom: -3px;
-  left: 0;
-  width: 0%;
-  height: 3px;
-  background-color: #077b32;
-  transition: 0.2s linear;
-}
-
-.navbar-nav .nav-link:hover::before {
-  width: 100%;
-}
-
-.navbar-nav .nav-link:hover {
-  color: #077b32;
-}
-        section {
-            width: 100%;
-            height: 90vh;
-        }
-
-        .main-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: space-evenly;
-            align-items: center;
-        }
-
-        .main-container .image {
-            width: 500px;
-            height: 80vh;
-            border-radius: 100%;
-            overflow: hidden;
-            box-shadow: 0 0 50px #077b32;
-        }
-        .main-container .content {
-            color: white;
-            width: 70%;
-            text-align: center;
-            min-height: 100px;
-        }
-
-        .content h1 {
-            font-size: clamp(1rem, 1rem + 5vw, 1.8rem);
-        }
-
-        .content h1 span {
-            color: #077b32;
-            text-shadow: 0 0 10px #077b32;
-        }
-
-        .content .typewriter {
-            font-size: clamp(1rem, 1rem + 5vw, 2.5rem);
-            margin-top: 20px;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-
-        .content .typewriter-text {
-            margin-top: 20px;
-            color: #077b32;
-            text-shadow: 0 0 10px #077b32;
-        }
-        #button {
-            text-decoration: none;
-            padding: 20px 70px;
-            margin-top: 30px;
-            margin: 30px;
-            background-color: #D3D3D3;
-            color: black;
-            border: none;
-            outline: none;
-            font-size: 120%;
-            font-weight: 700;
-            border-radius: 5px;
-            transition: 0.2s linear;
-        }
-
-        #button:hover {
-            scale: 1.1;
-            color: #D3D3D3;
-            border: 2px solid #D3D3D3;
-            background-color: transparent;
-            font-weight: 700;
-            box-shadow: 0 0 40px #D3D3D3;
-        }
-        .card-img-top{
-            height: 260px;
-            object-fit: cover;
-        }
-        h5{
-            text-decoration: none;
-        }
-
-        #brand-link::after {
-      content: " HAVEN";
-    }
-
-    @media (max-width: 768px) {
-      #brand-link::after {
-        content: "";
-      }
-    }
-
-    .full-width.search_ {
-  position: fixed;
-  width: 100%;
-  box-sizing: border-box;
-  top: -100px; 
-  background-color: black;
-  padding: 10px 100px;
-  transition: top 0.3s ease-in-out;
-  z-index: 1050;
-}
-
-.full-width.search_.active {
-  top: 70px; 
-}
-
-.search-form {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-
-.search-form input {
-  width: 100%;
-  padding: 10px;
-  border-radius: 5px;
-  border: none;
-  outline: none;
-  background-color: #D3D3D3;
-  color: black;
-  font-size: 120%;
-  font-weight: 700;
-  transition: 0.2s linear;
-}
-.img-hover {
-    transition: transform 0.3s ease-in-out;
-}
-
-.img-hover:hover {
-  filter:  brightness(80%);}
-
-
-
-
-
-    </style>
-</head>
-<body>
-    <nav style="position: fixed;" class="navbar navbar-expand-lg">
-        <div class="nav-container container">
-            <a id="brand-link" class="navbar-brand text-white" data-aos="zoom-in" data-aos-duration="1500" href="#">
-                <span>GAME</span>
-              </a>
-          <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-            style="background-color: white;"
-          >
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-            <ul class="navbar-nav">
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="100">
-                <a class="nav-link" href="../admin_home">Home</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200">
-                <a class="nav-link" href="../add_game">Add Games</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300">
-                <a class="nav-link" href="../view_all_report">Report</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300">
-                <a class="nav-link" href="../user_downloads">User Downloads</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="400">
-                <a id="nav-search-btn" class="nav-link" href="#">Search</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="500">
-                <a class="nav-link" href="../logout"><span>Logout</span></a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-      
-      <form id="search-form" method="POST" action="{% url 'admin_search' %}">
-        {% csrf_token %}
-        <div class="full-width search_ p-4">
-          <div class="search-form">
-            <input type="text" name="search" id="search" placeholder="Search">
-          </div>
-        </div>
-      </form>
-
-    <section class="mt-5">
-        <div id="home" class="main-container mb-5">
-            <div class="content">
-                <h1 data-aos="fade-left" data-aos-duration="1500" data-aos-delay="700">Welcome to<span> ADMIN</span> Page</h1>
-
-
-                <!-- <div class=" mt-5 mb-5" data-aos="zoom-in" data-aos-duration="1500" data-aos-delay="1800">
-                    <a  id="button" href="#trending">EXPLORE</a>
-                </div> -->
-            </div>
-        </div>
-        
-    </section>
-
-    <div class="container">
-        <h2 id="trending">All Games</h2>
-    
-        <div class="row">
-            {% for i in games %}
-                <div class="col-12 col-md-3 mb-4"> 
-                    <div class="card" style="background-color: black; border: 1px solid #077b32; border-radius: 10px; box-shadow: 0 0 10px #077b32;">
-                        <a style="text-decoration: none;" href="../game_detail/{{ i.id }}">
-                            <img src="{{ i.image.url }}" class="card-img-top img-fluid img-hover" alt="{{ i.name }}">
-                            <div class="card-body">
-                                <h5 class="card-title text-center" style="color: #fafafa; text-shadow: 0 0 5px #077b32;">{{ i.title }}</h5>
-                                <p class="card-text text-center" style="color: aliceblue">
-                                    {% if i.price == 0.00 %}
-                                        Free
-                                    {% else %}
-                                    ₹{{ i.price }}
-                                    {% endif %}
-                                </p>
-                                <hr class="text-secondary">
-                                <div class="row">
-                                    <div class="row justify-content-center">
-                                        <div class="col-md-4 mt-3 d-flex justify-content-center text-center gap-3">
-                                            <a href="../edit_game/{{ i.id }}" class="btn btn-outline-warning">Edit</a>
-                                            <a href="../delete_game/{{ i.id }}" class="btn btn-outline-danger">Delete</a>
-                                        </div>
-                                    </div>
-                                    
-                                </div>
-                                
-                            </div>
-                        </a>
-                    </div>
-                </div>
-    
-
-            {% endfor %}
-        </div>
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="adm-kpi h-100">
+      <div class="d-flex justify-content-between text-secondary small"><span>Total Games</span><i class="fa-solid fa-gamepad text-info"></i></div>
+      <div class="h4 fw-bold text-white mt-1 mb-0">{{ kpis.total_games }}</div>
+      <div class="text-secondary" style="font-size: 0.72rem;">{{ kpis.total_genres }} Genres</div>
     </div>
-    
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="adm-kpi h-100">
+      <div class="d-flex justify-content-between text-secondary small"><span>Total Downloads</span><i class="fa-solid fa-download text-success"></i></div>
+      <div class="h4 fw-bold text-white mt-1 mb-0">{{ kpis.total_downloads_counter }}</div>
+      <div class="text-success" style="font-size: 0.72rem;">All-time Game.count</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="adm-kpi h-100">
+      <div class="d-flex justify-content-between text-secondary small"><span>Tracked Events</span><i class="fa-solid fa-chart-area text-info"></i></div>
+      <div class="h4 fw-bold text-white mt-1 mb-0">{{ kpis.tracked_downloads_period }}</div>
+      <div class="text-secondary" style="font-size: 0.72rem;">{{ kpis.tracked_downloads_total }} total logged</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="adm-kpi h-100">
+      <div class="d-flex justify-content-between text-secondary small"><span>This Month DL</span><i class="fa-solid fa-calendar-check text-warning"></i></div>
+      <div class="h4 fw-bold text-white mt-1 mb-0">{{ kpis.downloads_this_month }}</div>
+      <div class="text-secondary" style="font-size: 0.72rem;">DownloadHistory</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="adm-kpi h-100">
+      <div class="d-flex justify-content-between text-secondary small"><span>Total Users</span><i class="fa-solid fa-users text-info"></i></div>
+      <div class="h4 fw-bold text-white mt-1 mb-0">{{ kpis.total_users }}</div>
+      <div class="text-secondary" style="font-size: 0.72rem;">{{ kpis.new_users_period }} in selected range</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="adm-kpi h-100">
+      <div class="d-flex justify-content-between text-secondary small"><span>Paid Revenue</span><i class="fa-solid fa-indian-rupee-sign text-success"></i></div>
+      <div class="h4 fw-bold text-white mt-1 mb-0">₹{{ kpis.paid_revenue }}</div>
+      <div class="text-danger" style="font-size: 0.72rem;">{{ kpis.open_reports_count }} open reports</div>
+    </div>
+  </div>
+</div>
 
+<!-- Charts Row 1 -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="gh-panel p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold text-white mb-0">Tracked Download Trends (DownloadHistory)</h2>
+        <span class="small text-secondary">Selected Period</span>
+      </div>
+      <div style="height: 240px;"><canvas id="chartDownloadTrend"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="gh-panel p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold text-white mb-0">Downloads by Category / Genre</h2>
+        <span class="small text-secondary">Game.count sum</span>
+      </div>
+      <div style="height: 240px;"><canvas id="chartGenre"></canvas></div>
+    </div>
+  </div>
+</div>
 
+<!-- Charts Row 2 -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="gh-panel p-3 h-100">
+      <h2 class="h6 fw-bold text-white mb-2">Top 10 Most Downloaded Games</h2>
+      <div style="height: 240px;"><canvas id="chartTopGames"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="gh-panel p-3 h-100">
+      <h2 class="h6 fw-bold text-white mb-2">User Registrations</h2>
+      <div style="height: 240px;"><canvas id="chartUsers"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="gh-panel p-3 h-100">
+      <h2 class="h6 fw-bold text-white mb-2">Catalog by Release Year</h2>
+      <div style="height: 240px;"><canvas id="chartReleases"></canvas></div>
+    </div>
+  </div>
+</div>
 
+<!-- Analyst Games Table (Search, Sort, Pagination, CRUD) -->
+<div class="gh-panel p-3 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h6 fw-bold text-white mb-0">Games Performance &amp; Catalog Management</h2>
+    <form method="get" class="d-flex gap-2">
+      <input type="hidden" name="range" value="{{ date_range }}">
+      <input type="text" name="q" value="{{ q }}" class="gh-search-input py-1" placeholder="Filter by title, genre, dev...">
+      <button type="submit" class="gh-btn-ghost py-1 px-3">Filter</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="adm-table">
+      <thead>
+        <tr>
+          <th>Game</th>
+          <th><a href="?sort={% if sort == 'genre' %}-genre{% else %}genre{% endif %}&q={{ q }}" class="text-secondary text-decoration-none">Genre ⇅</a></th>
+          <th><a href="?sort={% if sort == '-count' %}count{% else %}-count{% endif %}&q={{ q }}" class="text-secondary text-decoration-none">Downloads ⇅</a></th>
+          <th><a href="?sort={% if sort == '-rating' %}rating{% else %}-rating{% endif %}&q={{ q }}" class="text-secondary text-decoration-none">Rating ⇅</a></th>
+          <th><a href="?sort={% if sort == '-release_date' %}release_date{% else %}-release_date{% endif %}&q={{ q }}" class="text-secondary text-decoration-none">Release Date ⇅</a></th>
+          <th>Price</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in top_games_page %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if g.image %}
+                <img src="{{ g.image.url }}" alt="{{ g.title }}" style="width: 44px; height: 30px; object-fit: cover; border-radius: 4px;">
+              {% endif %}
+              <div>
+                <a href="{% url 'game_detail' g.id %}" class="fw-semibold text-white text-decoration-none">{{ g.title }}</a>
+                <div class="text-secondary" style="font-size: 0.7rem;">{{ g.developer }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge bg-secondary bg-opacity-25 text-light">{{ g.genre }}</span></td>
+          <td class="fw-bold text-success">{{ g.count }}</td>
+          <td><i class="fa-solid fa-star text-warning me-1"></i>{{ g.rating|floatformat:1 }}</td>
+          <td class="text-secondary">{{ g.release_date|date:"d M Y" }}</td>
+          <td>{% if g.is_paid %}₹{{ g.price }}{% else %}<span class="text-success">Free</span>{% endif %}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'game_detail' g.id %}" class="btn btn-outline-info btn-sm py-0 px-2">View</a>
+              <a href="/edit_game/{{ g.id }}" class="btn btn-outline-warning btn-sm py-0 px-2">Edit</a>
+              <a href="/delete_game/{{ g.id }}" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="return confirm('Delete {{ g.title }}?')">Del</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-secondary py-4">No games match your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
+  {% if top_games_page.has_other_pages %}
+  <div class="d-flex justify-content-end gap-2 mt-3 small">
+    {% if top_games_page.has_previous %}
+      <a href="?page={{ top_games_page.previous_page_number }}&sort={{ sort }}&q={{ q }}" class="gh-btn-ghost py-1 px-2">Prev</a>
+    {% endif %}
+    <span class="align-self-center text-secondary">Page {{ top_games_page.number }} of {{ top_games_page.paginator.num_pages }}</span>
+    {% if top_games_page.has_next %}
+      <a href="?page={{ top_games_page.next_page_number }}&sort={{ sort }}&q={{ q }}" class="gh-btn-ghost py-1 px-2">Next</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
 
+<!-- Category Performance & Recent Activity -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="gh-panel p-3 h-100">
+      <h2 class="h6 fw-bold text-white mb-3">Category Performance</h2>
+      <div class="table-responsive">
+        <table class="adm-table">
+          <thead><tr><th>Category</th><th>Games</th><th>Total Downloads</th><th>Avg / Game</th></tr></thead>
+          <tbody>
+            {% for c in category_perf %}
+            <tr>
+              <td class="fw-semibold text-white">{{ c.genre }}</td>
+              <td>{{ c.game_count }}</td>
+              <td class="text-success fw-bold">{{ c.total_downloads|default:0 }}</td>
+              <td class="text-info">{{ c.avg_downloads|floatformat:1 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
+  <div class="col-lg-6">
+    <div class="gh-panel p-3 h-100">
+      <h2 class="h6 fw-bold text-white mb-3">Recent Platform Activity</h2>
+      <div class="small space-y-2">
+        {% for d in recent_downloads %}
+        <div class="d-flex justify-content-between py-1.5 border-bottom border-secondary border-opacity-25">
+          <span><i class="fa-solid fa-download text-success me-2"></i><strong class="text-white">{{ d.user.username }}</strong> downloaded {{ d.game.title }}</span>
+          <span class="text-secondary">{{ d.downloaded_at|date:"d M H:i" }}</span>
+        </div>
+        {% empty %}
+        <p class="text-secondary mb-0">No tracked download events yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
 
+{% block extra_scripts %}
+<script>
+(function() {
+  const dlTrend = {{ download_trend_json|safe }};
+  const topGames = {{ top_games_json|safe }};
+  const genreStats = {{ genre_stats_json|safe }};
+  const userTrend = {{ user_trend_json|safe }};
+  const relTrend = {{ release_trend_json|safe }};
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-          const searchBtn = document.getElementById('nav-search-btn');
-          const searchBar = document.querySelector('.full-width.search_');
-      
-          searchBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            searchBar.classList.toggle('active');
-          });
-        });
-      </script>
+  const gridColor = 'rgba(255,255,255,0.06)';
+  const tickColor = '#94a3b8';
 
-    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-    <script>
-        AOS.init({ offset: 0 });
-    </script>
+  new Chart(document.getElementById('chartDownloadTrend'), {
+    type: 'line',
+    data: {
+      labels: dlTrend.labels.length ? dlTrend.labels : ['No Events'],
+      datasets: [{ label: 'Tracked Downloads', data: dlTrend.values.length ? dlTrend.values : [0], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.3 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
+  });
 
-</body>
-</html>
+  new Chart(document.getElementById('chartGenre'), {
+    type: 'doughnut',
+    data: {
+      labels: genreStats.labels,
+      datasets: [{ data: genreStats.values, backgroundColor: ['#10b981','#38bdf8','#f59e0b','#a855f7','#ef4444','#6366f1'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: tickColor } } } }
+  });
+
+  new Chart(document.getElementById('chartTopGames'), {
+    type: 'bar',
+    data: {
+      labels: topGames.labels,
+      datasets: [{ label: 'Downloads', data: topGames.values, backgroundColor: '#38bdf8' }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('chartUsers'), {
+    type: 'bar',
+    data: {
+      labels: userTrend.labels,
+      datasets: [{ label: 'New Users', data: userTrend.values, backgroundColor: '#10b981' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor }, grid: { display: false } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
+  });
+
+  new Chart(document.getElementById('chartReleases'), {
+    type: 'bar',
+    data: {
+      labels: relTrend.labels,
+      datasets: [{ label: 'Games', data: relTrend.values, backgroundColor: '#f59e0b' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor }, grid: { display: false } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+<div class="col-xl-3 col-lg-4 col-md-6 col-6">
+  <a href="{{ detail_url }}" class="text-decoration-none d-block h-100">
+    <article class="gh-card">
+      <div class="gh-card-media">
+        {% if g.image %}
+          <img src="{{ g.image.url }}" alt="{{ g.title }}" loading="lazy">
+        {% endif %}
+        <span class="gh-badge-genre">{{ g.genre }}</span>
+        {% if g.is_paid %}
+          <span class="gh-badge-price gh-badge-paid">₹{{ g.price }}</span>
+        {% else %}
+          <span class="gh-badge-price gh-badge-free">FREE</span>
+        {% endif %}
+      </div>
+      <div class="gh-card-body">
+        <h3 class="gh-card-title" title="{{ g.title }}">{{ g.title }}</h3>
+        <div class="gh-card-meta d-flex align-items-center justify-content-between mt-auto pt-2">
+          <span><i class="fa-solid fa-star text-warning me-1"></i>{{ g.rating|floatformat:1 }}</span>
+          <span>{{ g.release_date|date:"Y" }}</span>
+          <span><i class="fa-solid fa-download me-1"></i>{{ g.count }}</span>
+        </div>
+      </div>
+    </article>
+  </a>
+</div>

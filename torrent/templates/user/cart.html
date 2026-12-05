@@ -1,384 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
-{% load static %}
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Shopping Cart</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        <style>
-             body{
-            background-color: black;
-            color: white;
-        }
-        
-        nav {
-            width: 100%;
-            height: 10vh;
-            position: -webkit-sticky;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background-color: inherit;
-        }
+{% extends "base_public.html" %}
+{% block title %}My Cart | TorrentZone{% endblock %}
 
-        .nav-link:active,
-.nav-link:focus {
-    color: white;
-    background-color: transparent;
-    outline: none;
-}
+{% block content %}
+<div class="gh-container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold text-white mb-0">Shopping Cart</h1>
+    <a href="{% url 'index' %}" class="gh-btn-ghost py-1 px-3">Continue Browsing</a>
+  </div>
 
-        .nav-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-        }
-
-        .navbar-brand {
-            color: white;
-            font-size: 2rem;
-            font-weight: bold;
-        }
-
-        span {
-            color: #077b32;
-            text-shadow: 0 0 10px #077b32;
-        }
-
-
-        .nav-container .links {
-            display: flex;
-        }
-
-        .nav-link{
-            position: relative;
-            font-size: 1.2rem;
-            color: white;
-            margin: 0 20px;
-            text-decoration: none;
-            font-weight: 550;
-            transition: 0.3s linear;
-        }
-
-        .navbar-nav .nav-link::before {
-  position: absolute;
-  content: "";
-  bottom: -3px;
-  left: 0;
-  width: 0%;
-  height: 3px;
-  background-color: #077b32;
-  transition: 0.2s linear;
-}
-
-.navbar-nav .nav-link:hover::before {
-  width: 100%;
-}
-
-.navbar-nav .nav-link:hover {
-  color: #077b32;
-}
-        section {
-            width: 100%;
-            height: 90vh;
-        }
-
-        .cart-container {
-            max-width: 900px;
-            margin: auto;
-            background: #1E1E1E;
-            padding: 20px;
-            border-radius: 10px;
-        }
-        .game-image {
-            width: 100px;
-            border-radius: 5px;
-        }
-        .btn-checkout {
-            background-color: #077b32;
-            color: white;
-            border: none;
-            width: 100%;
-        }
-        .btn-checkout:hover {
-           color: #077b32;
-            border: none;
-            width: 100%;
-            border: 1px solid #077b32;
-            box-shadow: 0 0 40px #077b32;
-        }
-
-        #container1 {
-            padding: 250px;
-        }
-
-@media (max-width: 768px) {
-    #container1 {
-            padding: 0px;
-            display: block;
-            
-        }
-        #cart1{
-            display: block;
-        }
-    
-}
-#brand-link::after {
-  content: " HAVEN";  
-}
-@media (max-width: 768px) {
-  #brand-link::after {
-    content: "";
-  }
-}
-    .full-width.search_ {
-  position: fixed;
-  width: 100%;
-  box-sizing: border-box;
-  top: -100px; 
-  background-color: black;
-  padding: 10px 100px;
-  transition: top 0.3s ease-in-out;
-  z-index: 1050;
-}
-
-.full-width.search_.active {
-  top: 70px; 
-}
-
-.search-form {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-
-.search-form input {
-  width: 100%;
-  padding: 10px;
-  border-radius: 5px;
-  border: none;
-  outline: none;
-  background-color: #D3D3D3;
-  color: black;
-  font-size: 120%;
-  font-weight: 700;
-  transition: 0.2s linear;
-}
-
-@media (max-width: 991px) {
-    .navbar-collapse {
-        background-color: black;
-    }
-}
-
-
-    </style>
-</head>
-<body>
-    <nav style="position: fixed;" class="navbar navbar-expand-lg">
-        <div class="nav-container container">
-          <a id="brand-link" class="navbar-brand text-white" data-aos="zoom-in" data-aos-duration="1500" href="#">
-            <span>GAME</span>
-          </a>
-          <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-            style="background-color: white;"
-          >
-            <span class="navbar-toggler-icon"></span>
-          </button>
-          <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-            <ul class="navbar-nav">
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="100">
-                <a class="nav-link" href="../index">Home</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200">
-                <a class="nav-link" href="../cart">Cart</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300">
-                <a class="nav-link" href="../history">History</a>
-              </li>
-              <!-- Add an id for the search button -->
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="400">
-                <a id="nav-search-btn" class="nav-link" href="#">Search</a>
-              </li>
-              <li class="nav-item" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="500">
-                <a class="nav-link" href="../logout"><span>Logout</span></a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-
-
-      <form id="search-form" method="POST" action="{% url 'search' %}">
-        {% csrf_token %}
-        <div class="full-width search_ p-4">
-          <div class="search-form">
-            <input type="text" name="search" id="search" placeholder="Search">
-          </div>
-        </div>
-      </form>
-      
-
-
-
-        <div id="container1" class="container pt-5" style="padding: 50px;">
-            <h2 class="fw-bold mt-5">My Cart</h2>
-            <div class="row">
-            <div class="col-lg-7 cart-container p-4">
-              {% for i in cart %}
-              <a href="../sec/{{ i.game.id }}" style="text-decoration: none; color: white;">
-                <div id="cart1" class="d-flex flex-row align-items-center mt-3">
-
-                <img src="{{ i.game.image.url }}" alt="Technotopia" style="width: auto;" class="game-image me-3 img-fluid mb-3">
-                <div class="flex-grow-1 ms-3">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h4 class="mb-0">{{ i.game.title }}</h4>
-                        <p class="mb-0"> <strong>₹{{ i.game.price }}</strong></p>
-                    </div>
-
-                    <span class="badge bg-secondary">Base Game</span>
-                    <p class="mb-1 text-secondary">IARC 7+ • Implied Violence</p>
-                    <p class="mb-1 text-warning"> Earn 5% back in Epic Rewards</p>
-                    <p class="text-success">Self-Refundable</p>
-                </div>
-   
-              </a>
-
-            </div>
-                <hr>
-                <div class="ms-auto">
-                  <a href="../remove_cart/{{ i.id }}" onclick="return confirm('Are you sure you want to delete this download?')" class="btn text-secondary">Remove</a>
-
-              </div>
-              <hr>
-                {% empty %}
-                <p class="text-center">Your cart is empty</p>
-                {% endfor %}
-
-            </div>
-
-            
-            <div class="cart-container mt-3 p-4 col-lg-4">
-                <h5>Games and Apps Summary</h5>
-                <p class="d-flex justify-content-between">
-                    <span>Price</span>
-                    <strong>₹{{ total_price }}</strong>
-                </p>
-                <p class="d-flex justify-content-between text-white">
-                    <span>Taxes</span>
-                    <strong>Calculated at Checkout</strong>
-                </p>
-                <hr>
-                <p class="d-flex justify-content-between">
-                    <span>Subtotal</span>
-                    <strong>₹{{ total_price }}</strong>
-                </p>
-                {% if cart %}
-                <form method="POST" action="{% url 'order_payment2' %}">
-                    {% csrf_token %}
-                    <button class="btn btn-checkout fw-bold py-2">Check Out</button>
-                </form>
-            {% else %}
-                <button class="btn btn-checkout fw-bold py-2" disabled>Cart is Empty</button>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="gh-panel p-3">
+        {% for item in cart %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 py-3 {% if not forloop.last %}border-bottom border-secondary border-opacity-25{% endif %}">
+          <div class="d-flex align-items-center gap-3">
+            {% if item.game.image %}
+              <img src="{{ item.game.image.url }}" alt="{{ item.game.title }}" style="width: 84px; height: 54px; object-fit: cover; border-radius: 6px;">
             {% endif %}
-            
+            <div>
+              <a href="{% url 'sec' item.game.id %}" class="fw-semibold text-white text-decoration-none">{{ item.game.title }}</a>
+              <div class="small text-secondary">{{ item.game.genre }} • Qty: {{ item.quantity }}</div>
             </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold text-info">₹{{ item.total_price }}</span>
+            <a href="{% url 'remove_cart' item.id %}" class="btn btn-outline-danger btn-sm">Remove</a>
+          </div>
         </div>
+        {% empty %}
+        <p class="text-secondary text-center py-4 mb-0">Your cart is empty.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="gh-panel p-4">
+        <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Order Summary</h2>
+        <div class="d-flex justify-content-between mb-3">
+          <span class="text-secondary">Total Amount</span>
+          <span class="h5 fw-bold text-white mb-0">₹{{ total_price|default:0 }}</span>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        {% if cart %}
+        <form action="{% url 'order_payment2' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="gh-btn-primary w-100 py-2">Proceed to Checkout</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
 
-        {% block content %}
-
-        <form method="POST">
-          <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-          <script>
-              var options={
-                  key: "{{razorpay_key}}",
-                  amount: "{{price}}",
-                  currency: "INR",
-                  name: "asd",
-                  description: "Test Transaction",
-                  image: "https://example.com/your_logo",
-                  order_id: "{{order_id}}",
-                  callback_url:"{{callback_url}}",
-                  redirect: true,
-                  prefill:{
-                      "name": "tutu",
-                      "email": "tutuv402@gmail.com",
-                      "contact": "8654634654",
-                  },
-                  notes:{
-                      "address": "Razorpay Corporate Office"
-                  },
-                  theme:{
-                      "color": "#3399cc"
-                  }
-              };
-              var rzpl = new Razorpay(options);
-              rzpl.open();
-          </script>
-          <input type="hidden" custom="Hidden Element" name="hidden">
-      </form>
-      {% endblock %}
-
-<script>
-        document.addEventListener('DOMContentLoaded', function() {
-          const searchBtn = document.getElementById('nav-search-btn');
-          const searchBar = document.querySelector('.full-width.search_');
-      
-          searchBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            searchBar.classList.toggle('active');
-          });
-        });
-      </script>
-      <script>
-        window.onload = function() {
-          // Check if a scroll position is saved in localStorage and directly scroll to it
-          if (localStorage.getItem('scrollPosition')) {
-              window.scrollTo(0, parseInt(localStorage.getItem('scrollPosition')));
-          }
-      
-          // Save the scroll position when any like button is clicked
-          document.querySelectorAll('.btn').forEach(button => {
-              button.addEventListener('click', function() {
-                  // Save the current scroll position to localStorage before the page reloads/redirects
-                  localStorage.setItem('scrollPosition', window.scrollY);
-              });
-          });
-      
-          // Optionally: Save scroll position for specific action buttons (if you have other actions)
-          document.querySelector('#your-action-button')?.addEventListener('click', function() {
-              localStorage.setItem('scrollPosition', window.scrollY);
-          });
-      
-          // Remove scroll position from localStorage after a redirect (to avoid restoring it unnecessarily)
-          const navigationEntries = window.performance.getEntriesByType('navigation');
-          if (navigationEntries.length > 0 && navigationEntries[0].type === 'reload') {
-              // If the page load is a reload (not a normal page load), remove the scroll position
-              localStorage.removeItem('scrollPosition');
-          }
-      };
-      </script>
-    </body>
-    </html>
+{% if razorpay_key %}
+<form method="POST">
+  {% csrf_token %}
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    var options = {
+      key: "{{ razorpay_key }}",
+      amount: "{{ amount }}",
+      currency: "INR",
+      name: "TorrentZone Cart Checkout",
+      order_id: "{{ order.provider_order_id }}",
+      callback_url: "{{ callback_url }}",
+      redirect: true,
+      theme: { color: "#10b981" }
+    };
+    var rzpl = new Razorpay(options);
+    rzpl.open();
+  </script>
+</form>
+{% endif %}
+{% endblock %}

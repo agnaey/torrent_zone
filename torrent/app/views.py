@@ -4,7 +4,11 @@ from .models import *
 import os
 from django.core.mail import send_mail
 from django.http import FileResponse, Http404,HttpResponseRedirect
-from django.db.models import Avg
+from datetime import date, timedelta
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, Q, Sum
+from django.db.models.functions import ExtractYear, TruncDate, TruncMonth
+from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth import authenticate,login as auth_login,logout as auth_logout
 from django.conf import settings
@@ -100,17 +104,43 @@ def register(req):
 
     return render(req, 'register.html')
     
+def _storefront_context(request):
+    selected_genre = request.GET.get('genre', '').strip()
+    all_games = Game.objects.all()
+    filtered_games = all_games.filter(genre__iexact=selected_genre) if selected_genre else all_games.order_by('-count')
+
+    trending_games = all_games.order_by('-count')[:8]
+    recent_games = all_games.order_by('-release_date')[:8]
+    recommended_games = all_games.order_by('-rating', '-count')[:8]
+    paid_games = all_games.filter(is_paid=True)
+    free_games = all_games.filter(is_paid=False)
+    genres = list(
+        all_games.values('genre')
+        .annotate(game_count=Count('id'), total_dl=Sum('count'))
+        .order_by('-game_count')
+    )
+    featured_game = trending_games[0] if trending_games else None
+
+    return {
+        'games': filtered_games,
+        'paid_games': paid_games,
+        'free_games': free_games,
+        'trending_games': trending_games,
+        'recent_games': recent_games,
+        'recommended_games': recommended_games,
+        'featured_game': featured_game,
+        'genres': genres,
+        'selected_genre': selected_genre,
+    }
+
+
 def fake_index(request):
     if 'username' in request.session :
         return redirect(index) 
     if 'admin' in request.session :
         return redirect(admin_home)
     
-    games=Game.objects.all().order_by("?")
-    paid_games = Game.objects.filter(is_paid=True)
-    free_games = Game.objects.filter(is_paid=False)
-
-    return render(request, 'fake_index.html',{'games':games,'paid_games':paid_games,'free_games':free_games})
+    return render(request, 'fake_index.html', _storefront_context(request))
 
 def fake_sec(req,id):
     game=Game.objects.get(id=id)
@@ -132,6 +162,11 @@ def fake_sec(req,id):
     my_review = Review.objects.filter(game=game, user=req.user).first() if req.user.is_authenticated else None
     
     
+    related_games = list(Game.objects.filter(genre__iexact=game.genre).exclude(id=game.id).order_by('-count')[:4])
+    if len(related_games) < 4:
+        extra_ids = [g.id for g in related_games] + [game.id]
+        related_games.extend(list(Game.objects.exclude(id__in=extra_ids).order_by('-count')[: 4 - len(related_games)]))
+
     context = {
         'game': game,
         'requ': requ,
@@ -139,6 +174,7 @@ def fake_sec(req,id):
         'my_review': my_review,
         'total_reviews': total_reviews,
         'average_rating': round(average_rating, 1),
+        'related_games': related_games,
     }
     
     return render(req,'fake_sec.html',context)
@@ -155,11 +191,168 @@ def fake_search(request):
 # -----------admin---------------------
 
 def admin_home(req):
-    if 'admin' in req.session:
-        games=Game.objects.all()
-        return render(req,'admin/admin_home.html',{'games':games})
-    else:
+    if 'admin' not in req.session:
         return redirect(login)
+
+    games = Game.objects.all()
+    today = timezone.localdate()
+
+    # Date filter parsing
+    date_range = req.GET.get('range', 'all')
+    start_str = req.GET.get('start_date', '').strip()
+    end_str = req.GET.get('end_date', '').strip()
+    start_dt = None
+    end_dt = None
+
+    if date_range == 'today':
+        start_dt = today
+    elif date_range == '7d':
+        start_dt = today - timedelta(days=7)
+    elif date_range == '30d':
+        start_dt = today - timedelta(days=30)
+    elif date_range == '90d':
+        start_dt = today - timedelta(days=90)
+    elif date_range == 'year':
+        start_dt = today.replace(month=1, day=1)
+    elif date_range == 'custom':
+        try:
+            if start_str:
+                start_dt = date.fromisoformat(start_str)
+            if end_str:
+                end_dt = date.fromisoformat(end_str)
+        except ValueError:
+            start_dt, end_dt = None, None
+
+    dl_qs = DownloadHistory.objects.select_related('game', 'user')
+    user_qs = User.objects.all()
+    if start_dt:
+        dl_qs = dl_qs.filter(downloaded_at__date__gte=start_dt)
+        user_qs = user_qs.filter(date_joined__date__gte=start_dt)
+    if end_dt:
+        dl_qs = dl_qs.filter(downloaded_at__date__lte=end_dt)
+        user_qs = user_qs.filter(date_joined__date__lte=end_dt)
+
+    month_start = today.replace(day=1)
+    total_games = games.count()
+    total_downloads_counter = games.aggregate(total=Sum('count'))['total'] or 0
+    tracked_downloads_total = DownloadHistory.objects.count()
+    tracked_downloads_period = dl_qs.count()
+    downloads_this_month = DownloadHistory.objects.filter(downloaded_at__date__gte=month_start).count()
+    total_genres = games.values('genre').distinct().count()
+    total_users = User.objects.count()
+    new_users_period = user_qs.count()
+    open_reports_count = Report.objects.filter(resolved=False).count()
+    paid_revenue = Order.objects.filter(game__is_paid=True).aggregate(total=Sum('price'))['total'] or 0
+
+    # Chart 1: Tracked DownloadHistory Trend by Date
+    dl_trend = list(
+        dl_qs.annotate(day=TruncDate('downloaded_at'))
+        .values('day')
+        .annotate(total=Count('id'))
+        .order_by('day')
+    )
+    download_trend_json = json.dumps({
+        'labels': [r['day'].strftime('%d %b') if r['day'] else '' for r in dl_trend],
+        'values': [r['total'] for r in dl_trend],
+    })
+
+    # Chart 2: Top 10 Most Downloaded Games (from Game.count)
+    top_10 = list(games.order_by('-count')[:10].values('title', 'count'))
+    top_games_json = json.dumps({
+        'labels': [g['title'] for g in top_10],
+        'values': [g['count'] for g in top_10],
+    })
+
+    # Chart 3 & Table: Category Performance
+    category_perf = list(
+        games.values('genre')
+        .annotate(
+            game_count=Count('id'),
+            total_downloads=Sum('count'),
+            avg_downloads=Avg('count'),
+        )
+        .order_by('-total_downloads')
+    )
+    genre_stats_json = json.dumps({
+        'labels': [c['genre'] for c in category_perf],
+        'values': [c['total_downloads'] or 0 for c in category_perf],
+        'counts': [c['game_count'] for c in category_perf],
+    })
+
+    # Chart 4: User Registrations by Month
+    user_trend = list(
+        user_qs.annotate(month=TruncMonth('date_joined'))
+        .values('month')
+        .annotate(total=Count('id'))
+        .order_by('month')
+    )
+    user_trend_json = json.dumps({
+        'labels': [u['month'].strftime('%b %Y') if u['month'] else '' for u in user_trend],
+        'values': [u['total'] for u in user_trend],
+    })
+
+    # Chart 5: Catalog by Release Year (from Game.release_date)
+    rel_trend = list(
+        games.annotate(yr=ExtractYear('release_date'))
+        .values('yr')
+        .annotate(total=Count('id'))
+        .order_by('yr')
+    )
+    release_trend_json = json.dumps({
+        'labels': [str(r['yr']) for r in rel_trend if r['yr']],
+        'values': [r['total'] for r in rel_trend if r['yr']],
+    })
+
+    # Analyst Games Table (Search, Sort, Pagination)
+    q = req.GET.get('q', '').strip()
+    sort = req.GET.get('sort', '-count')
+    allowed_sorts = {'title', '-title', 'genre', '-genre', 'count', '-count', 'rating', '-rating', 'release_date', '-release_date'}
+    if sort not in allowed_sorts:
+        sort = '-count'
+
+    table_qs = games.annotate(avg_review_rating=Avg('reviews__rating'))
+    if q:
+        table_qs = table_qs.filter(Q(title__icontains=q) | Q(genre__icontains=q) | Q(developer__icontains=q))
+    table_qs = table_qs.order_by(sort)
+
+    paginator = Paginator(table_qs, 10)
+    top_games_page = paginator.get_page(req.GET.get('page', 1))
+
+    recent_downloads = DownloadHistory.objects.select_related('user', 'game').order_by('-downloaded_at')[:8]
+    recent_users = User.objects.order_by('-date_joined')[:6]
+    recent_reports = Report.objects.select_related('user', 'game').order_by('-created_at')[:6]
+
+    context = {
+        'games': games,
+        'date_range': date_range,
+        'start_date': start_str,
+        'end_date': end_str,
+        'q': q,
+        'sort': sort,
+        'kpis': {
+            'total_games': total_games,
+            'total_downloads_counter': total_downloads_counter,
+            'tracked_downloads_total': tracked_downloads_total,
+            'tracked_downloads_period': tracked_downloads_period,
+            'downloads_this_month': downloads_this_month,
+            'total_genres': total_genres,
+            'total_users': total_users,
+            'new_users_period': new_users_period,
+            'open_reports_count': open_reports_count,
+            'paid_revenue': paid_revenue,
+        },
+        'download_trend_json': download_trend_json,
+        'top_games_json': top_games_json,
+        'genre_stats_json': genre_stats_json,
+        'user_trend_json': user_trend_json,
+        'release_trend_json': release_trend_json,
+        'category_perf': category_perf,
+        'top_games_page': top_games_page,
+        'recent_downloads': recent_downloads,
+        'recent_users': recent_users,
+        'recent_reports': recent_reports,
+    }
+    return render(req, 'admin/admin_home.html', context)
 
 def game_details(req,id):
     game = Game.objects.get(pk=id)
@@ -419,11 +612,7 @@ def resolve_report(request, report_id):
 # --------------user--------------------
 
 def index(request):
-    games=Game.objects.all().order_by("?")
-    paid_games = Game.objects.filter(is_paid=True)
-    free_games = Game.objects.filter(is_paid=False)
-
-    return render(request, 'user/index.html',{'games':games,'paid_games':paid_games,'free_games':free_games})
+    return render(request, 'user/index.html', _storefront_context(request))
 
 def sec(req,id):
     game=Game.objects.get(id=id)
@@ -445,6 +634,11 @@ def sec(req,id):
     my_review = Review.objects.filter(game=game, user=req.user).first() if req.user.is_authenticated else None
     
     
+    related_games = list(Game.objects.filter(genre__iexact=game.genre).exclude(id=game.id).order_by('-count')[:4])
+    if len(related_games) < 4:
+        extra_ids = [g.id for g in related_games] + [game.id]
+        related_games.extend(list(Game.objects.exclude(id__in=extra_ids).order_by('-count')[: 4 - len(related_games)]))
+
     context = {
         'game': game,
         'requ': requ,
@@ -452,6 +646,7 @@ def sec(req,id):
         'my_review': my_review,
         'total_reviews': total_reviews,
         'average_rating': round(average_rating, 1),
+        'related_games': related_games,
     }
     
     return render(req,'user/sec.html',context)

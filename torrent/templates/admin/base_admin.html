@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Analytics | TorrentZone{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/gamehaven.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="adm-shell">
+    <aside class="adm-sidebar">
+      <a href="{% url 'admin_home' %}" class="gh-brand mb-4 px-2">
+        <i class="fa-solid fa-chart-line text-info"></i>
+        <span>TZ <span class="gh-brand-accent">ANALYTICS</span></span>
+      </a>
+
+      <div class="text-uppercase text-secondary fw-semibold px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.08em;">Platform</div>
+      <a href="{% url 'admin_home' %}" class="adm-nav-item {% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}">
+        <i class="fa-solid fa-gauge-high"></i><span>Overview &amp; Analytics</span>
+      </a>
+      <a href="{% url 'add_game' %}" class="adm-nav-item {% if request.resolver_match.url_name == 'add_game' %}active{% endif %}">
+        <i class="fa-solid fa-plus"></i><span>Add New Game</span>
+      </a>
+      <a href="{% url 'admin_search' %}" class="adm-nav-item {% if request.resolver_match.url_name == 'admin_search' %}active{% endif %}">
+        <i class="fa-solid fa-magnifying-glass"></i><span>Search Catalog</span>
+      </a>
+      <a href="{% url 'user_downloads' %}" class="adm-nav-item {% if request.resolver_match.url_name == 'user_downloads' %}active{% endif %}">
+        <i class="fa-solid fa-indian-rupee-sign"></i><span>Paid Orders &amp; Revenue</span>
+      </a>
+      <a href="{% url 'view_all_report' %}" class="adm-nav-item {% if request.resolver_match.url_name == 'view_all_report' %}active{% endif %}">
+        <i class="fa-solid fa-flag"></i><span>User Reports</span>
+      </a>
+
+      <div class="text-uppercase text-secondary fw-semibold px-2 mt-4 mb-2" style="font-size: 0.7rem; letter-spacing: 0.08em;">System</div>
+      <a href="/admin/" class="adm-nav-item" target="_blank">
+        <i class="fa-solid fa-database"></i><span>Django Admin CRUD</span>
+      </a>
+      <a href="/logout" class="adm-nav-item text-danger mt-auto">
+        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+      </a>
+    </aside>
+
+    <div class="adm-main">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 small" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
