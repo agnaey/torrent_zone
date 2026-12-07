@@ -181,11 +181,11 @@ def fake_sec(req,id):
 
 def fake_search(request):
     if request.method == 'POST':
-        search = request.POST.get('search', '')  
-        results = Game.objects.filter(title__icontains=search) if search else []
+        search = request.POST.get('search', '').strip()
+        results = Game.objects.filter(Q(title__icontains=search) | Q(genre__icontains=search)) if search else Game.objects.all().order_by('-count')
         return render(request, 'fake_search.html', {'search': search, 'results': results})
     else:
-        return render(request, 'fake_search.html', {'search': '', 'results': []})
+        return render(request, 'fake_search.html', {'search': '', 'results': Game.objects.all().order_by('-count')})
 
 
 # -----------admin---------------------
@@ -939,9 +939,9 @@ def delete_download(request, id):
 
 def search(request):
     if request.method == 'POST':
-        search = request.POST.get('search', '')  
-        results = Game.objects.filter(title__icontains=search) if search else []
+        search = request.POST.get('search', '').strip()
+        results = Game.objects.filter(Q(title__icontains=search) | Q(genre__icontains=search)) if search else Game.objects.all().order_by('-count')
         return render(request, 'user/search.html', {'search': search, 'results': results})
     else:
-        return render(request, 'user/search.html', {'search': '', 'results': []})
+        return render(request, 'user/search.html', {'search': '', 'results': Game.objects.all().order_by('-count')})
 

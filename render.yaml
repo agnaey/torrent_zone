@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: torrentzone
+    runtime: python
+    rootDir: torrent
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn torrent.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10

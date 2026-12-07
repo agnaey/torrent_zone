@@ -367,12 +367,78 @@ html, body {
     width: 100%;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
+    padding: 0.85rem;
   }
   .gh-hero-overlay {
     padding: 1.5rem;
-    min-height: 360px;
+    min-height: 340px;
   }
   .gh-hero {
-    min-height: 360px;
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .gh-container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .gh-brand {
+    font-size: 1.05rem;
+  }
+  .gh-search-wrap {
+    max-width: 100%;
+  }
+  .gh-hero {
+    min-height: 270px;
+    border-radius: 10px;
+  }
+  .gh-hero-overlay {
+    min-height: 270px;
+    padding: 1.15rem;
+    background: linear-gradient(180deg, rgba(9, 11, 16, 0.45) 0%, rgba(9, 11, 16, 0.94) 100%);
+  }
+  .gh-hero-overlay h1 {
+    font-size: 1.4rem !important;
+    line-height: 1.25;
+  }
+  .gh-card-body {
+    padding: 0.65rem 0.7rem 0.75rem;
+  }
+  .gh-card-title {
+    font-size: 0.85rem;
+  }
+  .gh-card-meta {
+    font-size: 0.7rem;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .gh-badge-genre,
+  .gh-badge-price {
+    font-size: 0.62rem;
+    padding: 0.15rem 0.4rem;
+    top: 0.45rem;
+  }
+  .gh-badge-genre { left: 0.45rem; max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gh-badge-price { right: 0.45rem; }
+  .gh-btn-primary,
+  .gh-btn-ghost {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8rem;
+  }
+  .adm-main {
+    padding: 0.85rem;
+  }
+  .adm-kpi {
+    padding: 0.75rem 0.85rem;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .gh-hero-overlay h1 {
+    font-size: 1.2rem !important;
+  }
+  .gh-card-title {
+    font-size: 0.8rem;
   }
 }
