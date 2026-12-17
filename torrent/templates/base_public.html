@@ -69,6 +69,7 @@
       <div>
         <span class="fw-bold text-white">TORRENT<span class="gh-brand-accent">ZONE</span></span>
         <span class="ms-2">Digital PC Game Discovery &amp; Repack Archive</span>
+        <span class="ms-2 small text-secondary">&copy; {% now "Y" %} TorrentZone</span>
       </div>
       <div class="d-flex flex-wrap gap-3">
         <a href="{% if request.session.username %}{% url 'index' %}{% else %}{% url 'fake_index' %}{% endif %}" class="text-decoration-none text-secondary">Home</a>
